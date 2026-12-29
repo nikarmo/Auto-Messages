@@ -30,12 +30,13 @@ object Pictures {
             return bitmap
         }
         canvas.circle(face, SIZE / 2, SIZE / 2, SIZE / 2)
-        // Inside the circle to which Android Auto may crop the picture.
+        // Inside the circle to which Android Auto crops the picture, and on the left, as it puts our own icon on the right.
         val badge = SIZE * 0.21f
-        val at = SIZE / 2 + (SIZE / 2 - badge) * 0.7071f
+        val x = SIZE / 2 - (SIZE / 2 - badge) * 0.7071f
+        val y = SIZE - x
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-        canvas.drawCircle(at, at, badge, ring)
-        canvas.circle(app, at, at, badge * 0.88f)
+        canvas.drawCircle(x, y, badge, ring)
+        canvas.circle(app, x, y, badge * 0.88f)
         return bitmap
     }
 

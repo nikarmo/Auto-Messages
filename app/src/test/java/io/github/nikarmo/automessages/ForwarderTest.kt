@@ -291,6 +291,14 @@ class ForwarderTest {
         assertTrue(copy.style.messages.all { it.person!!.icon == null })
     }
 
+    @Test fun theIconOfTheAppLeavesTheRightCornerToAndroidAuto() {
+        arrive(Phone.style(Triple("Anna", "Hej", now))) { setLargeIcon(Phone.picture(anna, "A")) }
+        val picture = bitmap(Phone.copies.single().getLargeIcon())
+        fun at(x: Float, y: Float) = picture.getPixel((picture.width * x).toInt(), (picture.height * y).toInt())
+        assertEquals(Color.rgb(88, 101, 242), at(0.16f, 0.71f)) // beside the letter in the icon of Discord
+        assertEquals(anna, at(0.78f, 0.78f))
+    }
+
     private fun bitmap(icon: Icon) = (icon.loadDrawable(Phone.context) as BitmapDrawable).bitmap
 
     /** Colour of a picture above the letter and away from the badge. */
