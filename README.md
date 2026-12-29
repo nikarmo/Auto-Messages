@@ -21,8 +21,8 @@ Notifications are read and passed on only on the phone. The internet is used jus
 2. Once, in the Android Auto settings: tap the version at the bottom until developer settings are offered, open them from ⋮
    and turn on **Unknown sources**. Android Auto then shows messages from apps installed outside Google Play
    ([more from Google](https://developer.android.com/training/cars/testing#unknown-sources)).
-   If you can't turn it on, try installing the APK and its updates with [AAEnabler](https://github.com/malebuffy/aaenabler),
-   a separate app by another author; AutoMessages has not been tested with it.
+   If you can't turn it on, you can install the APK and its updates with [AAEnabler](https://github.com/malebuffy/aaenabler) instead,
+   a separate app by another author.
 3. Choose the apps and send a test message. Reply to it: the answer repeats what you wrote.
 
 ## Limits
