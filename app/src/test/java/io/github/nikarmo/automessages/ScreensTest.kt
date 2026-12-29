@@ -113,6 +113,12 @@ class ScreensTest {
 
     @Test @Config(qualifiers = "pl-w914dp-h411dp-land-night-420dpi") fun landscape() = shot("landscape", page = APPS)
 
+    @Test fun updateWithAAEnabler() {
+        val new = AppUpdateInfo(120, "0.2.1+b20", "https://nikarmo.github.io/Auto-Messages/AutoMessages-120.apk")
+        AppUpdater._state.value = AppUpdateState(new, mayLeaveAndroidAuto = true)
+        shot("update-aaenabler")
+    }
+
     @Test fun update() {
         AppUpdater._state.value = AppUpdateState(AppUpdateInfo(120, "0.1.0+b20", "https://nikarmo.github.io/Auto-Messages/AutoMessages-120.apk"))
         shot("update")

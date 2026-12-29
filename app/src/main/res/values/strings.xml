@@ -115,5 +115,8 @@
     <string name="update_downloading">Downloading… %d%%</string>
     <string name="update_allow">Allow AutoMessages to install apps, then come back here.</string>
     <string name="update_confirm">Confirm the installation in the Android window.</string>
+    <string name="update_aa_warning">After a regular update, AutoMessages may disappear from Android Auto. To keep it there, download the APK, open AAEnabler and choose the file.</string>
+    <string name="update_aa_download">Download APK</string>
+    <string name="update_aa_regular">Is “Unknown sources” on in Android Auto? Then you can update as usual.</string>
     <string name="update_failed">The update could not be downloaded. Try again.</string>
 </resources>

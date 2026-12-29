@@ -1,6 +1,9 @@
 package io.github.nikarmo.automessages.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -10,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nikarmo.automessages.BuildConfig
 import io.github.nikarmo.automessages.R
+import io.github.nikarmo.automessages.data.AppUpdateInfo
 import io.github.nikarmo.automessages.data.AppUpdateState
 import io.github.nikarmo.automessages.data.AppUpdater
 import io.github.nikarmo.automessages.data.UpdateStep
@@ -35,8 +39,9 @@ fun UpdateNotice() {
     if (available == null || !state.showNotice) return
     val context = LocalContext.current
     Card(stringResource(R.string.update_new, available.versionName), statusText(state)) {
+        if (state.mayLeaveAndroidAuto) AndroidAutoHelp(available)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SoftButton(stringResource(R.string.update_now), accent = true, enabled = !state.busy) { AppUpdater.install(context) }
+            SoftButton(stringResource(R.string.update_now), accent = !state.mayLeaveAndroidAuto, enabled = !state.busy) { AppUpdater.install(context) }
             SoftButton(stringResource(R.string.update_later), enabled = !state.busy) { AppUpdater.dismiss(context) }
         }
     }
@@ -55,9 +60,24 @@ fun UpdateSettings() {
     ).joinToString("\n")
     Section(stringResource(R.string.updates), hint) {
         if (available != null) {
-            SoftButton(stringResource(R.string.update_now), Modifier.fillMaxWidth(), accent = true, enabled = !state.busy) { AppUpdater.install(context) }
+            if (state.mayLeaveAndroidAuto) AndroidAutoHelp(available)
+            SoftButton(
+                stringResource(R.string.update_now), Modifier.fillMaxWidth(), accent = !state.mayLeaveAndroidAuto, enabled = !state.busy,
+            ) { AppUpdater.install(context) }
         } else {
             SoftButton(stringResource(R.string.update_check), Modifier.fillMaxWidth(), enabled = !state.busy) { AppUpdater.check(context) }
         }
     }
+}
+
+/** How to install the new version so that Android Auto keeps showing the app. */
+@Composable
+private fun AndroidAutoHelp(update: AppUpdateInfo) {
+    val context = LocalContext.current
+    Hint(stringResource(R.string.update_aa_warning), color = MaterialTheme.colorScheme.onSurface)
+    SoftButton(stringResource(R.string.update_aa_download), Modifier.fillMaxWidth(), accent = true) {
+        // The browser saves it in Downloads, where AAEnabler can open it.
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.apkUrl))) }
+    }
+    Hint(stringResource(R.string.update_aa_regular))
 }

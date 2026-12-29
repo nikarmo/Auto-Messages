@@ -36,6 +36,8 @@ data class AppUpdateState(
     val percent: Int = 0,
     /** "Later" hides the notice for this version; the end of the page still offers it. */
     val dismissedCode: Long = 0,
+    /** Without "Unknown sources", Android Auto shows only apps installed as if from Google Play, and a regular update resets that. */
+    val mayLeaveAndroidAuto: Boolean = false,
 ) {
     val busy get() = step == UpdateStep.CHECKING || step == UpdateStep.DOWNLOADING
     val showNotice get() = available != null && available.versionCode != dismissedCode
@@ -49,6 +51,7 @@ object AppUpdater {
     // Published from main by .github/workflows/build-android-apk.yml
     private const val PAGE_URL = "https://nikarmo.github.io/Auto-Messages/"
     private const val CHECK_GAP_MS = 60_000L
+    private const val PLAY_STORE = "com.android.vending"
     private const val PREFS = "updates"
     private const val KEY_DISMISSED = "dismissed_version_code"
     private val APK_NAME = Regex("""AutoMessages-\d+\.apk""")
@@ -101,6 +104,7 @@ object AppUpdater {
                     available = found,
                     step = if (found == null) UpdateStep.UP_TO_DATE else UpdateStep.IDLE,
                     dismissedCode = dismissed,
+                    mayLeaveAndroidAuto = isFromPlayStore(app),
                 )
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
@@ -244,6 +248,11 @@ object AppUpdater {
         }
         return conn
     }
+
+    /** The app is not in Google Play, so this means AAEnabler or a similar tool. */
+    @VisibleForTesting
+    internal fun isFromPlayStore(app: Context) =
+        runCatching { app.packageManager.getInstallSourceInfo(app.packageName).installingPackageName }.getOrNull() == PLAY_STORE
 
     private fun isExpected(app: Context, apk: File, info: AppUpdateInfo): Boolean {
         val found = app.packageManager.getPackageArchiveInfo(apk.path, 0) ?: return false
