@@ -4,13 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AutoMessages</title>
+<script>
+  // Both languages are below; the browser's own decides which one shows.
+  if (/^pl\b/i.test(navigator.language)) document.documentElement.lang = 'pl';
+</script>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px;
-    padding: 24px; box-sizing: border-box; text-align: center; color: #f1f3f8; font-family: system-ui, sans-serif;
+  html[lang=en] main[lang=pl], html[lang=pl] main[lang=en] { display: none; }
+  body { margin: 0; color: #f1f3f8; font-family: system-ui, sans-serif;
     background: #000 radial-gradient(circle at 50% 0, #101a2c, #0a111d 45%, #000 90%) no-repeat; }
+  main { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px;
+    padding: 24px; box-sizing: border-box; text-align: center; }
   h1, p { margin: 0; }
   p { color: #9aa3b3; }
-  a { color: #8ab4f8; white-space: nowrap; }
+  a { display: inline-block; color: #8ab4f8; }
   .button { padding: 16px 28px; border-radius: 28px; background: rgba(138, 180, 248, .2); font-weight: 600; text-decoration: none; }
   section { max-width: 34rem; margin-top: 16px; text-align: left; line-height: 1.5; }
   h2 { margin: 0 0 4px; font-size: 1.15rem; }
@@ -20,10 +26,11 @@
 </style>
 </head>
 <body>
+<main lang="en">
   <h1>AutoMessages</h1>
   <p>Messages from any messenger in Android Auto, with working replies.</p>
   <a class="button" href="AutoMessages.apk">Download for Android 12 or newer</a>
-  <p id="version"></p>
+  <p class="version" data-label="Version"></p>
 
   <section>
     <h2>Turn on “Unknown sources”</h2>
@@ -41,10 +48,35 @@
     <p>Try installing the APK with <a href="https://github.com/malebuffy/aaenabler/releases/latest">AAEnabler</a>, a separate app by another
       author. We have not tested AutoMessages with it. Install new versions with it too: after a regular update, AutoMessages may disappear from Android Auto.</p>
   </section>
+</main>
+
+<main lang="pl">
+  <h1>AutoMessages</h1>
+  <p>Wiadomości z każdego komunikatora w Android Auto, z działającym odpowiadaniem.</p>
+  <a class="button" href="AutoMessages.apk">Pobierz na Androida 12 lub nowszego</a>
+  <p class="version" data-label="Wersja"></p>
+
+  <section>
+    <h2>Włącz „Nieznane źródła”</h2>
+    <p>Tylko z tym ustawieniem Android Auto pokazuje wiadomości z aplikacji spoza Google Play. Wystarczy zrobić to raz.</p>
+    <ol>
+      <li>W ustawieniach Android Auto w telefonie przewiń na sam dół i dotykaj <b>wersji</b>, aż pojawi się pytanie o ustawienia programisty.</li>
+      <li>Dotknij <b>⋮</b> w rogu i otwórz <b>ustawienia programisty</b>.</li>
+      <li>Włącz <b>Nieznane źródła</b>.</li>
+    </ol>
+    <p>AutoMessages może otworzyć ustawienia Android Auto za Ciebie. <a href="https://developer.android.com/training/cars/testing#unknown-sources">Instrukcja Google (po angielsku)</a></p>
+  </section>
+
+  <section>
+    <h2>Jeśli nie możesz tego włączyć</h2>
+    <p>Spróbuj zainstalować APK przez <a href="https://github.com/malebuffy/aaenabler/releases/latest">AAEnabler</a>, osobną aplikację innego
+      autora. AutoMessages nie był z nią testowany. Nowe wersje też instaluj w ten sposób: po zwykłej aktualizacji AutoMessages może zniknąć z Android Auto.</p>
+  </section>
+</main>
 <script>
   fetch('version.json', { cache: 'no-store' })
     .then((r) => r.json())
-    .then((v) => { document.getElementById('version').textContent = 'Version ' + v.versionName; })
+    .then((v) => document.querySelectorAll('.version').forEach((p) => { p.textContent = `${p.dataset.label} ${v.versionName}`; }))
     .catch(() => {});
 </script>
 </body>
