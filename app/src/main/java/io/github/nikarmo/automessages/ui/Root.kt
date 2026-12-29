@@ -1,0 +1,102 @@
+package io.github.nikarmo.automessages.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.nikarmo.automessages.MainActivity
+import io.github.nikarmo.automessages.R
+import io.github.nikarmo.automessages.Tester
+import io.github.nikarmo.automessages.data.Apps
+import io.github.nikarmo.automessages.data.Settings
+import io.github.nikarmo.automessages.data.SettingsState
+
+/** What Android has let the app do: read notifications and post its own. */
+data class Access(val read: Boolean, val post: Boolean) {
+    val all get() = read && post
+}
+
+@Composable
+fun Root(settings: SettingsState, access: Access, connected: Boolean, startWithApps: Boolean = false) {
+    var choosing by rememberSaveable { mutableStateOf(startWithApps) }
+    AppTheme {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            if (choosing) {
+                BackHandler { choosing = false }
+                AppsPage(settings) { choosing = false }
+            } else MainPage(settings, access, connected) { choosing = true }
+        }
+    }
+}
+
+@Composable
+private fun MainPage(settings: SettingsState, access: Access, connected: Boolean, onChoose: () -> Unit) {
+    val context = LocalContext.current
+    val activity = context as? MainActivity
+    Column(
+        Modifier.fillMaxSize().nightPage().verticalScroll(rememberScrollState()).safeDrawingPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Title(stringResource(R.string.app_name))
+            UpdateNotice()
+
+            if (!access.read) Card(stringResource(R.string.step_read), stringResource(R.string.step_read_hint)) {
+                SoftButton(stringResource(R.string.allow), Modifier.fillMaxWidth(), accent = true) { activity?.askToRead() }
+                Hint(stringResource(R.string.step_read_blocked))
+                SoftButton(stringResource(R.string.open_app_info), Modifier.fillMaxWidth()) { activity?.openAppInfo() }
+            }
+            if (!access.post) Card(stringResource(R.string.step_post), stringResource(R.string.step_post_hint)) {
+                SoftButton(stringResource(R.string.allow), Modifier.fillMaxWidth(), accent = true) { activity?.askToPost() }
+            }
+            if (!settings.androidAutoReady) Card(stringResource(R.string.step_auto), stringResource(R.string.step_auto_hint)) {
+                Hint(stringResource(R.string.step_auto_how), color = MaterialTheme.colorScheme.onSurface)
+                SoftButton(stringResource(R.string.open_android_auto), Modifier.fillMaxWidth(), accent = true) { activity?.openAndroidAuto() }
+                SoftButton(stringResource(R.string.done), Modifier.fillMaxWidth()) { Settings.androidAutoReady() }
+            }
+            if (access.all) Box(Modifier.padding(horizontal = 12.dp)) {
+                if (settings.chosen.isEmpty()) StatusLine(false, stringResource(R.string.status_no_apps))
+                else StatusLine(true, stringResource(if (connected) R.string.status_connected else R.string.status_waiting))
+            }
+
+            Section(stringResource(R.string.apps), if (settings.chosen.isEmpty()) stringResource(R.string.apps_empty) else null) {
+                val chosen = remember(settings.chosen) { settings.chosen.map { it to Apps.name(context, it) }.sortedBy { it.second.lowercase() } }
+                Column {
+                    chosen.forEach { (pkg, name) ->
+                        SwitchRow(name, true, icon = { AppIcon(pkg) }) { Settings.choose(pkg, it) }
+                    }
+                }
+                SoftButton(stringResource(R.string.choose_apps), Modifier.fillMaxWidth(), accent = true, onClick = onChoose)
+            }
+
+            Section(stringResource(R.string.test), stringResource(if (access.all) R.string.test_hint else R.string.test_not_yet)) {
+                SoftButton(stringResource(R.string.test_send), Modifier.fillMaxWidth(), enabled = access.all) { Tester.send(context) }
+                SwitchRow(stringResource(R.string.without_car), settings.withoutCar, stringResource(R.string.without_car_hint), onChange = Settings::withoutCar)
+            }
+
+            if (settings.androidAutoReady) Section(stringResource(R.string.help), stringResource(R.string.help_hint)) {
+                Hint(stringResource(R.string.step_auto_how))
+                SoftButton(stringResource(R.string.open_android_auto), Modifier.fillMaxWidth()) { activity?.openAndroidAuto() }
+                Hint(stringResource(R.string.help_battery))
+                SoftButton(stringResource(R.string.open_app_info), Modifier.fillMaxWidth()) { activity?.openAppInfo() }
+            }
+            UpdateSettings()
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+fun Title(text: String) = Text(
+    text, Modifier.padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 8.dp), style = MaterialTheme.typography.headlineLarge,
+)

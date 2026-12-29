@@ -1,0 +1,83 @@
+package io.github.nikarmo.automessages
+
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalInspectionMode
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.nikarmo.automessages.data.AppUpdateInfo
+import io.github.nikarmo.automessages.data.AppUpdateState
+import io.github.nikarmo.automessages.data.AppUpdater
+import io.github.nikarmo.automessages.data.Apps
+import io.github.nikarmo.automessages.data.SettingsState
+import io.github.nikarmo.automessages.ui.Access
+import io.github.nikarmo.automessages.ui.Root
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Screenshots: ./gradlew recordRoborazziDebug, results in build/outputs/roborazzi. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "pl-w411dp-h914dp-night-420dpi")
+class ScreensTest {
+    private val ready = SettingsState(chosen = setOf("com.discord", "com.Slack"), androidAutoReady = true)
+    private val allowed = Access(read = true, post = true)
+
+    @Before fun apps() {
+        Phone.install("com.whatsapp", "WhatsApp", Color.rgb(37, 211, 102))
+        Phone.install("com.bank", "Bank", Color.rgb(10, 80, 160))
+        Phone.install("com.Slack", "Slack", Color.rgb(74, 21, 75))
+        Phone.install("com.weather", "Pogoda", Color.rgb(80, 160, 220))
+        Phone.install("com.discord", "Discord", Color.rgb(88, 101, 242))
+        Phone.install("com.zebra", "Zebra Czat", Color.rgb(40, 40, 40))
+        Phone.install("com.sms", "SMS", Color.rgb(230, 120, 30), "S", Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_APP_MESSAGING)
+        Phone.install("com.album", "Album", Color.rgb(200, 60, 60))
+    }
+
+    @After fun reset() { AppUpdater._state.value = AppUpdateState() }
+
+    private fun shot(name: String, settings: SettingsState = ready, access: Access = allowed, connected: Boolean = false, apps: Boolean = false) =
+        captureRoboImage("build/outputs/roborazzi/$name.png") {
+            CompositionLocalProvider(LocalInspectionMode provides true) { Root(settings, access, connected, apps) }
+        }
+
+    @Test fun messengersComeFirst() {
+        val list = Apps.list(Phone.context, alsoMessengers = setOf("com.zebra"))
+        assertEquals(listOf("Discord", "Slack", "SMS", "WhatsApp", "Zebra Czat"), list.filter { it.messenger }.map { it.name })
+        assertEquals(list.sortedByDescending { it.messenger }, list)
+        assertEquals(listOf("Album", "Bank", "Pogoda"), list.filter { !it.messenger }.map { it.name })
+    }
+
+    @Test fun appsThatAndroidAutoShowsByItselfAreRecognized() {
+        val pm = Phone.context.packageManager
+        val own = pm.getApplicationInfo(Phone.context.packageName, PackageManager.GET_META_DATA) // declares messages for the car itself
+        with(Apps) {
+            assertTrue(pm.declaresCarMessages(own))
+            assertFalse(pm.declaresCarMessages(pm.getApplicationInfo("com.bank", PackageManager.GET_META_DATA)))
+        }
+    }
+
+    @Test fun start() = shot("start", SettingsState(), Access(read = false, post = false))
+
+    @Test fun main() = shot("main", connected = true)
+
+    @Test @Config(qualifiers = "+notnight") fun mainLight() = shot("main-light")
+
+    @Test fun choose() = shot("apps", apps = true)
+
+    @Test @Config(fontScale = 1.5f) fun largeFont() = shot("large-font", apps = true)
+
+    @Test @Config(qualifiers = "pl-w914dp-h411dp-land-night-420dpi") fun landscape() = shot("landscape", apps = true)
+
+    @Test fun update() {
+        AppUpdater._state.value = AppUpdateState(AppUpdateInfo(120, "0.1.0+b20", "https://nikarmo.github.io/Auto-Messages/AutoMessages-120.apk"))
+        shot("update")
+    }
+}

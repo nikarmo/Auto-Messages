@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Wstecz</string>
+    <string name="allow">Zezwól</string>
+    <string name="done">Zrobione</string>
+
+    <string name="step_read">Zezwól na odczyt powiadomień</string>
+    <string name="step_read_hint">Stąd aplikacja bierze wiadomości. Zostają w telefonie: trafiają tylko do Android Auto.</string>
+    <string name="step_read_blocked">Jeśli Android to zablokuje, otwórz informacje o aplikacji, dotknij ⋮ w rogu i wybierz „Zezwól na ustawienia z ograniczeniami”. Potem wróć i spróbuj ponownie.</string>
+    <string name="open_app_info">Otwórz informacje o aplikacji</string>
+    <string name="step_post">Zezwól na wyświetlanie powiadomień</string>
+    <string name="step_post_hint">Bez tego wiadomości nie trafią na ekran auta.</string>
+    <string name="step_auto">Włącz „Nieznane źródła” w Android Auto</string>
+    <string name="step_auto_hint">Tylko raz. Android Auto wymaga tego od aplikacji spoza Google Play.</string>
+    <string name="step_auto_how">1. W ustawieniach Android Auto przewiń na sam dół i dotykaj wersji, aż pojawi się pytanie o ustawienia programisty.\n2. Dotknij ⋮ w rogu i otwórz ustawienia programisty.\n3. Włącz „Nieznane źródła”.</string>
+    <string name="open_android_auto">Otwórz ustawienia Android Auto</string>
+
+    <string name="status_no_apps">Wybierz pierwszą aplikację</string>
+    <string name="status_connected">Połączono z autem</string>
+    <string name="status_waiting">Gotowe. Zacznie działać w aucie.</string>
+
+    <string name="apps">Aplikacje</string>
+    <string name="apps_empty">Wiadomości z wybranych aplikacji pojawią się w aucie.</string>
+    <string name="choose_apps">Wybierz aplikacje</string>
+    <string name="search">Szukaj</string>
+    <string name="messengers">Komunikatory</string>
+    <string name="other_apps">Inne aplikacje</string>
+    <string name="in_android_auto">Działa w Android Auto bez pomocy</string>
+    <string name="doubled">Działa w Android Auto bez pomocy, wiadomości mogą się dublować</string>
+    <string name="nothing_found">Nie ma takiej aplikacji.</string>
+
+    <string name="test">Wypróbuj</string>
+    <string name="test_hint">Wysyła wiadomość na ten telefon, a po połączeniu także do auta. Odpowiedz na nią, żeby sprawdzić, czy odpowiedzi działają.</string>
+    <string name="test_not_yet">Najpierw zezwól na to, o co aplikacja prosi wyżej.</string>
+    <string name="test_send">Wyślij wiadomość próbną</string>
+    <string name="without_car">Działaj też bez auta</string>
+    <string name="without_car_hint">Do testów. Każda wiadomość pojawi się wtedy w telefonie dwa razy.</string>
+    <string name="test_sender">Test</string>
+    <string name="test_message">Działa! Odpowiedz na tę wiadomość.</string>
+    <string name="test_answer">Twoja odpowiedź dotarła: %s</string>
+
+    <string name="help">Nic nie pojawia się w aucie?</string>
+    <string name="help_hint">Sprawdź, czy w Android Auto nadal są włączone „Nieznane źródła”:</string>
+    <string name="help_battery">Jeśli wiadomości po jakimś czasie przestają przychodzić, otwórz informacje o aplikacji i ustaw baterię na „Bez ograniczeń”.</string>
+
+    <string name="channel_messages">Wiadomości do auta</string>
+    <string name="channel_test">Wiadomość próbna</string>
+    <string name="me">Ja</string>
+    <string name="reply">Odpowiedz</string>
+    <string name="mark_read">Oznacz jako przeczytane</string>
+    <string name="attachment">Załącznik</string>
+    <string name="reply_impossible">Odpowiedź nie została wysłana. %s nie przyjmuje odpowiedzi z powiadomień.</string>
+    <string name="reply_failed">Odpowiedź nie została wysłana. %s jej nie przyjmuje.</string>
+    <string name="reply_failed_unknown">Odpowiedź nie została wysłana.</string>
+
+    <string name="updates">Aktualizacje aplikacji</string>
+    <string name="update_new">Nowa wersja: %s</string>
+    <string name="update_installed">Zainstalowana: %s</string>
+    <string name="update_available">Dostępna: %s</string>
+    <string name="update_now">Aktualizuj</string>
+    <string name="update_later">Później</string>
+    <string name="update_check">Sprawdź aktualizacje</string>
+    <string name="update_checking">Sprawdzam…</string>
+    <string name="update_latest">Masz najnowszą wersję.</string>
+    <string name="update_offline">Nie udało się połączyć. Sprawdź połączenie z internetem.</string>
+    <string name="update_page_down">Strona z aktualizacjami teraz nie działa. Spróbuj później.</string>
+    <string name="update_downloading">Pobieranie… %d%%</string>
+    <string name="update_allow">Zezwól AutoMessages na instalowanie aplikacji i wróć tutaj.</string>
+    <string name="update_confirm">Potwierdź instalację w okienku Androida.</string>
+    <string name="update_failed">Nie udało się pobrać aktualizacji. Spróbuj ponownie.</string>
+</resources>
