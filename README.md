@@ -3,7 +3,8 @@
 Shows messages from messengers that Android Auto leaves out, and lets you answer them by voice. Requires Android 12 or newer.
 
 - Pick the apps on the phone; messengers are at the top of the list.
-- During a drive, their messages show up in Android Auto with the sender's picture, the app's original icon and its name.
+- During a drive, their messages show up in Android Auto with the sender's picture, also in groups, the app's original icon and
+  its name.
 - A dictated reply is typed into the messenger's own notification, so it goes out as if written on the phone.
   When the messenger does not take it, the car says that the reply was not sent.
 - Muted conversations, calls and messages from before the drive are left out.

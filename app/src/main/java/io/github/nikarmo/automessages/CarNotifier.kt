@@ -3,6 +3,7 @@ package io.github.nikarmo.automessages
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
+import android.graphics.drawable.Icon
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.Action
@@ -49,13 +50,16 @@ class CarNotifier(private val context: Context) {
 
     @SuppressLint("MissingPermission") // posting is a no-op without the permission
     private fun show(key: String, name: String, group: Boolean, messages: List<Message>, from: Incoming?) {
-        val picture = from?.let { IconCompat.createWithBitmap(Pictures.of(context, it)) }
+        fun picture(avatar: Icon?) = from?.let { IconCompat.createWithBitmap(Pictures.of(context, it.pkg, avatar)) }
+        val picture = picture(from?.avatar)
+        // Only of those who are read out: a busy group may list many more.
+        val faces = if (group) messages.map { it.sender }.distinct().associateWith { name -> from?.faces?.get(name)?.let(::picture) } else emptyMap()
         val style = NotificationCompat.MessagingStyle(Person.Builder().setName(context.getString(R.string.me)).build())
             .setGroupConversation(group)
         if (group) style.conversationTitle = name
         messages.forEach { message ->
             val sender = Person.Builder().setKey(message.sender).setName(if (group) message.sender.ifEmpty { name } else name)
-            if (!group) sender.setIcon(picture)
+            sender.setIcon(if (group) faces[message.sender] else picture)
             style.addMessage(message.text, message.time, sender.build())
         }
 

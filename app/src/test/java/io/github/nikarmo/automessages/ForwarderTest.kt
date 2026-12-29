@@ -5,12 +5,15 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Icon
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.MessagingStyle
 import androidx.core.app.RemoteInput
+import androidx.core.graphics.drawable.IconCompat
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.nikarmo.automessages.Phone.DISCORD
 import io.github.nikarmo.automessages.data.Car
@@ -261,7 +264,37 @@ class ForwarderTest {
         shot("picture-sender", Phone.copies.single())
     }
 
-    private fun shot(name: String, copy: Notification) =
-        copy.getLargeIcon().loadDrawable(Phone.context)!!.let { (it as android.graphics.drawable.BitmapDrawable).bitmap }
-            .captureRoboImage("build/outputs/roborazzi/$name.png")
+    private val anna = Color.rgb(200, 80, 120)
+    private val piotr = Color.rgb(60, 140, 90)
+    private val family = Color.rgb(120, 120, 40)
+
+    /** Anna writes, then Piotr. */
+    private fun groupStyle(withFaces: Boolean) = Phone.style().setGroupConversation(true).setConversationTitle("Rodzina").also { style ->
+        listOf("Anna" to anna, "Piotr" to piotr).forEachIndexed { i, (name, color) ->
+            val icon = if (withFaces) IconCompat.createWithBitmap(Phone.picture(color, name.take(1))) else null
+            style.addMessage("Hej", now + i, Phone.person(name).toBuilder().setIcon(icon).build())
+        }
+    }
+
+    @Test fun aGroupShowsWhoWroteLast() {
+        arrive(groupStyle(withFaces = true)) { setLargeIcon(Phone.picture(family, "R")) }
+        val copy = Phone.copies.single()
+        assertEquals(piotr, top(copy.getLargeIcon()))
+        assertEquals(listOf(anna, piotr), copy.style.messages.map { top(it.person!!.icon!!.toIcon(Phone.context)) })
+        shot("picture-group", copy)
+    }
+
+    @Test fun aGroupWithoutFacesKeepsItsOwnPicture() {
+        arrive(groupStyle(withFaces = false)) { setLargeIcon(Phone.picture(family, "R")) }
+        val copy = Phone.copies.single()
+        assertEquals(family, top(copy.getLargeIcon()))
+        assertTrue(copy.style.messages.all { it.person!!.icon == null })
+    }
+
+    private fun bitmap(icon: Icon) = (icon.loadDrawable(Phone.context) as BitmapDrawable).bitmap
+
+    /** Colour of a picture above the letter and away from the badge. */
+    private fun top(icon: Icon) = bitmap(icon).let { it.getPixel(it.width / 2, it.height / 10) }
+
+    private fun shot(name: String, copy: Notification) = bitmap(copy.getLargeIcon()).captureRoboImage("build/outputs/roborazzi/$name.png")
 }

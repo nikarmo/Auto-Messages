@@ -19,10 +19,10 @@ import io.github.nikarmo.automessages.data.Apps
 object Pictures {
     private const val SIZE = 256f
 
-    /** The sender's picture with the app's icon on it, or that icon alone when there is no picture. */
-    fun of(context: Context, incoming: Incoming): Bitmap {
-        val app = Apps.icon(context, incoming.pkg)
-        val face = load(context, incoming.avatar)
+    /** The picture of a person or a group with the app's icon on it, or that icon alone when there is no picture. */
+    fun of(context: Context, pkg: String, avatar: Icon?): Bitmap {
+        val app = Apps.icon(context, pkg)
+        val face = load(context, avatar)
         val bitmap = createBitmap(SIZE.toInt(), SIZE.toInt())
         val canvas = Canvas(bitmap)
         if (face == null) {

@@ -28,7 +28,10 @@ class Incoming(
     val reply: NotificationCompat.Action?,
     val read: PendingIntent?,
     val open: PendingIntent?,
+    /** Who wrote last. A group's own picture is here only when the messenger does not say what that person looks like. */
     val avatar: Icon?,
+    /** Pictures of the people in the conversation by their names, as far as the messenger gives them. */
+    val faces: Map<String, Icon>,
     val smallIcon: Icon?,
     val color: Int,
 ) {
@@ -44,7 +47,7 @@ class Incoming(
             val messages: List<Message>
             val name: String
             val group: Boolean
-            var face: Icon? = null
+            val faces = mutableMapOf<String, Icon>()
             if (style != null) {
                 val attachment = context.getString(R.string.attachment)
                 val unanswered = style.messages.drop(style.messages.indexOfLast { it.isFrom(style.user) } + 1)
@@ -54,7 +57,10 @@ class Incoming(
                 group = style.isGroupConversation || messages.distinctBy { it.sender }.size > 1
                 val called = style.conversationTitle?.toString().orEmpty()
                 name = (if (group) called else messages.lastOrNull()?.sender.orEmpty().ifEmpty { called }).ifEmpty { title }
-                if (!group) face = unanswered.lastOrNull()?.person?.icon?.let { icon -> runCatching { icon.toIcon(context) }.getOrNull() }
+                unanswered.mapNotNull { it.person }.forEach { person ->
+                    val icon = runCatching { person.icon?.toIcon(context) }.getOrNull()
+                    if (icon != null) faces[person.name?.toString().orEmpty()] = icon
+                }
             } else {
                 val text = extras.text(Notification.EXTRA_BIG_TEXT).ifEmpty { extras.text(Notification.EXTRA_TEXT) }
                 if (title.isEmpty() && text.isEmpty()) return null
@@ -77,7 +83,8 @@ class Incoming(
                 read = actions.firstOrNull { it.semanticAction == NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ }
                     ?.actionIntent?.takeUnless { it.isActivity },
                 open = n.contentIntent,
-                avatar = face ?: n.getLargeIcon(),
+                avatar = messages.lastOrNull()?.let { faces[it.sender] } ?: n.getLargeIcon(),
+                faces = faces,
                 smallIcon = n.smallIcon,
                 color = n.color,
             )
