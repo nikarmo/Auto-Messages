@@ -17,7 +17,16 @@ data class SettingsState(
     /** The user has been through the switch in Android Auto, which cannot be checked from here. */
     val androidAutoReady: Boolean = false,
     val icon: LauncherIcon = LauncherIcon.CAR,
-)
+    /** When the drive begins, also show unread messages from shortly before it. */
+    val beforeDrive: Boolean = true,
+    private val rules: Map<String, Rules> = emptyMap(),
+) {
+    fun rules(pkg: String) = rules[pkg] ?: Rules()
+
+    internal fun withRules(pkg: String, new: Rules) = copy(rules = rules + (pkg to new))
+
+    internal fun writeRules() = Rules.write(rules)
+}
 
 object Settings {
     private lateinit var prefs: SharedPreferences
@@ -32,6 +41,8 @@ object Settings {
             withoutCar = prefs.getBoolean(WITHOUT_CAR, false),
             androidAutoReady = prefs.getBoolean(ANDROID_AUTO_READY, false),
             icon = LauncherIcon.entries.firstOrNull { it.name == prefs.getString(ICON, null) } ?: LauncherIcon.CAR,
+            beforeDrive = prefs.getBoolean(BEFORE_DRIVE, true),
+            rules = Rules.read(prefs.getString(RULES, null)),
         )
     }
 
@@ -45,6 +56,10 @@ object Settings {
 
     fun icon(icon: LauncherIcon) = save { it.copy(icon = icon) }
 
+    fun beforeDrive(on: Boolean) = save { it.copy(beforeDrive = on) }
+
+    fun rules(pkg: String, change: (Rules) -> Rules) = save { it.withRules(pkg, change(it.rules(pkg))) }
+
     @Synchronized
     private fun save(change: (SettingsState) -> SettingsState) {
         val new = change(_state.value)
@@ -56,6 +71,8 @@ object Settings {
             putBoolean(WITHOUT_CAR, new.withoutCar)
             putBoolean(ANDROID_AUTO_READY, new.androidAutoReady)
             putString(ICON, new.icon.name)
+            putBoolean(BEFORE_DRIVE, new.beforeDrive)
+            putString(RULES, new.writeRules())
         }
     }
 
@@ -64,4 +81,6 @@ object Settings {
     private const val WITHOUT_CAR = "without_car"
     private const val ANDROID_AUTO_READY = "android_auto_ready"
     private const val ICON = "icon"
+    private const val BEFORE_DRIVE = "before_drive"
+    private const val RULES = "rules"
 }

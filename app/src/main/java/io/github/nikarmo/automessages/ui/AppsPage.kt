@@ -10,10 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.nikarmo.automessages.R
@@ -41,21 +39,13 @@ fun AppsPage(settings: SettingsState, onBack: () -> Unit) {
             contentPadding = WindowInsets.safeDrawing.asPaddingValues(),
         ) {
             item {
-                Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onBack, Modifier.padding(top = 12.dp)) {
-                        Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back))
-                    }
-                    Title(stringResource(R.string.apps))
-                }
+                Box(Modifier.padding(horizontal = 14.dp)) { Title(stringResource(R.string.apps), onBack) }
             }
             item {
                 TextField(
                     query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 26.dp, vertical = 8.dp), singleLine = true, shape = CircleShape,
                     placeholder = { Text(stringResource(R.string.search)) },
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = softFill, unfocusedContainerColor = softFill,
-                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                    ),
+                    colors = softField(),
                 )
             }
             if (found == null) {

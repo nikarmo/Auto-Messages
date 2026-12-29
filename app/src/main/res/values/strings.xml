@@ -30,6 +30,45 @@
     <string name="doubled">Works in Android Auto by itself, messages may show up twice</string>
     <string name="nothing_found">No such app.</string>
 
+    <string name="before_drive">Also from before the drive</string>
+    <string name="before_drive_hint">Unread messages from the last 15 minutes show up when you connect to the car.</string>
+
+    <string name="rule_on">Show in the car</string>
+    <string name="rule_no_groups">Leave out groups</string>
+    <string name="rule_no_groups_hint">Only messages written straight to you will show up in the car.</string>
+    <string name="rule_no_groups_short">no groups</string>
+    <string name="rule_muted">Also quiet ones</string>
+    <string name="rule_muted_hint">Conversations whose notifications come without a sound on the phone.</string>
+    <string name="rule_muted_short">also quiet</string>
+    <string name="rule_hide">Hide the text</string>
+    <string name="rule_hide_hint">The car only says who wrote, for example when you have passengers.</string>
+    <string name="rule_hide_short">text hidden</string>
+    <string name="rule_words">Words to leave out</string>
+    <string name="rule_words_hint">A message is left out when any of these is in its text, or in the name of the person or group. One per line.</string>
+    <string name="rule_words_example">For example: sale</string>
+    <string name="rule_words_short">words left out: %d</string>
+    <string name="hidden_one">New message</string>
+    <string name="hidden_more">New messages: %d</string>
+
+    <string name="journal">Why didn’t it come?</string>
+    <string name="journal_about">The latest notifications and the reason if one was not in the car.</string>
+    <string name="journal_open">Show the list</string>
+    <string name="journal_hint">Without texts and senders. The list stays on the phone.</string>
+    <string name="journal_empty">Nothing here yet. Notifications from the chosen apps will show up here.</string>
+    <string name="journal_clear">Clear the list</string>
+    <string name="outcome_shown">Shown in the car</string>
+    <string name="outcome_reply_sent">Reply sent</string>
+    <string name="outcome_reply_failed">Reply not sent</string>
+    <string name="outcome_muted">Left out: a quiet conversation</string>
+    <string name="outcome_group">Left out: a group</string>
+    <string name="outcome_words">Left out: has one of the words</string>
+    <string name="outcome_no_car">The phone was not connected to the car</string>
+    <string name="outcome_before_drive">Came before the drive</string>
+    <string name="outcome_not_chosen">This app is not chosen</string>
+    <string name="outcome_not_message">Not a message, for example a call or a download</string>
+    <string name="outcome_summary">Only a summary, without the messages themselves</string>
+    <string name="outcome_repeated">Same as the one before</string>
+
     <string name="test">Try it out</string>
     <string name="test_hint">Sends a message to this phone, and to the car when it is connected. Reply to it to check that replies work.</string>
     <string name="test_not_yet">Allow what is asked for above first.</string>

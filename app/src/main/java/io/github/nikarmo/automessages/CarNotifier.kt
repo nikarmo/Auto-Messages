@@ -36,6 +36,12 @@ class CarNotifier(private val context: Context) {
         show(incoming.key, name, incoming.group, unread, incoming)
     }
 
+    /** Says that somebody wrote, without what. */
+    fun hidden(unread: List<Message>): List<Message> {
+        val text = if (unread.size == 1) context.getString(R.string.hidden_one) else context.getString(R.string.hidden_more, unread.size)
+        return listOf(unread.last().copy(text = text))
+    }
+
     /** Announced like a message, so that nobody drives on thinking that the reply went out. */
     fun replyFailed(key: String, incoming: Incoming?, noReplies: Boolean) {
         val app = incoming?.let { Apps.name(context, it.pkg) }
@@ -88,6 +94,8 @@ class CarNotifier(private val context: Context) {
         if (from != null) builder.setLargeIcon(picture?.toIcon(context)).setColor(from.color).setContentIntent(from.open)
         manager.notify(key, ID, builder.build())
     }
+
+    fun isShown(key: String) = manager.activeNotifications.any { it.id == ID && it.tag == key }
 
     fun cancel(key: String) = manager.cancel(key, ID)
 

@@ -2,6 +2,7 @@ package io.github.nikarmo.automessages.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -78,6 +79,28 @@ fun SoftButton(text: String, modifier: Modifier = Modifier, accent: Boolean = fa
         else ButtonDefaults.filledTonalButtonColors(softFill, MaterialTheme.colorScheme.onSurface),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) { Text(text, textAlign = TextAlign.Center, fontSize = 14.sp) }
+}
+
+@Composable
+fun softField() = TextFieldDefaults.colors(
+    focusedContainerColor = softFill, unfocusedContainerColor = softFill,
+    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+)
+
+/** A chosen app, which opens its settings. */
+@Composable
+fun AppRow(pkg: String, name: String, hint: String?, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).heightIn(min = 60.dp).padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(pkg)
+        Column(Modifier.weight(1f)) {
+            Text(name, fontSize = 16.sp, lineHeight = 20.sp)
+            if (hint != null) Hint(hint)
+        }
+        Icon(painterResource(R.drawable.ic_next), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 /** A row with a switch, which turns with a tap anywhere on it. */

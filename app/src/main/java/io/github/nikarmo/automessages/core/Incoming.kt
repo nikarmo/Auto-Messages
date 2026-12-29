@@ -35,6 +35,9 @@ class Incoming(
     val smallIcon: Icon?,
     val color: Int,
 ) {
+    fun with(messages: List<Message>) =
+        Incoming(key, pkg, name, group, messages, styled, reply, read, open, avatar, faces, smallIcon, color)
+
     companion object {
         /** Null when there is nothing to read out. */
         fun of(context: Context, sbn: StatusBarNotification): Incoming? {

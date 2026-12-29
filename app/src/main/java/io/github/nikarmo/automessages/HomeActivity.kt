@@ -17,6 +17,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nikarmo.automessages.data.AppUpdater
 import io.github.nikarmo.automessages.data.Car
+import io.github.nikarmo.automessages.data.Journal
 import io.github.nikarmo.automessages.data.Settings
 import io.github.nikarmo.automessages.ui.Access
 import io.github.nikarmo.automessages.ui.Root
@@ -38,7 +39,8 @@ class HomeActivity : ComponentActivity() {
         setContent {
             val settings by Settings.state.collectAsStateWithLifecycle()
             val connected by Car.connected.collectAsStateWithLifecycle()
-            Root(settings, access, connected)
+            val journal by Journal.entries.collectAsStateWithLifecycle()
+            Root(settings, access, connected, journal)
         }
     }
 

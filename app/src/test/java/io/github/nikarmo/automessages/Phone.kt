@@ -26,6 +26,8 @@ import androidx.core.app.NotificationCompat.MessagingStyle
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
 import androidx.test.core.app.ApplicationProvider
+import io.github.nikarmo.automessages.data.Journal
+import io.github.nikarmo.automessages.data.Rules
 import io.github.nikarmo.automessages.data.Settings
 import org.robolectric.Shadows.shadowOf
 
@@ -109,5 +111,9 @@ object Phone {
     fun reset() {
         Settings.state.value.chosen.forEach { Settings.choose(it, false) }
         Settings.withoutCar(false)
+        Settings.beforeDrive(true)
+        Settings.rules(DISCORD) { Rules() }
+        Journal.clear()
+        Forwarder.clock = System::currentTimeMillis
     }
 }

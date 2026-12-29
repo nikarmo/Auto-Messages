@@ -3,6 +3,7 @@ package io.github.nikarmo.automessages
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
@@ -17,6 +18,9 @@ import androidx.core.graphics.drawable.IconCompat
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.nikarmo.automessages.Phone.DISCORD
 import io.github.nikarmo.automessages.data.Car
+import io.github.nikarmo.automessages.data.Journal
+import io.github.nikarmo.automessages.data.Outcome
+import io.github.nikarmo.automessages.data.Rules
 import io.github.nikarmo.automessages.data.Settings
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -229,11 +233,150 @@ class ForwarderTest {
         assertEquals(1, Phone.copies.size)
     }
 
-    @Test fun messagesFromBeforeTheDriveAreNotNews() {
+    private val minute = 60_000L
+
+    /** Puts a notification on the phone where the service finds it. */
+    private fun lie(style: MessagingStyle) = shadowOf(forwarder).addActiveNotification(Phone.sbn(Phone.notification(style) { addAction(Phone.replyAction()) }))
+
+    /** A new drive, long after the last one. */
+    private fun driveAgain() {
         connect(false)
-        val old = Triple("Anna", "Stare", now)
-        shadowOf(forwarder).addActiveNotification(Phone.sbn(Phone.notification(Phone.style(old))))
+        Forwarder.clock = { System.currentTimeMillis() + 60 * minute }
         connect(true)
+    }
+
+    private val outcomes get() = Journal.entries.value.map { it.outcome }
+
+    @Test fun messagesFromJustBeforeTheDriveShowUp() {
+        lie(Phone.style(Triple("Anna", "Dawno", now + 40 * minute), Triple("Anna", "Przed chwilą", now + 50 * minute)))
+        driveAgain()
+        assertEquals(listOf("Przed chwilą"), Phone.copies.single().texts)
+    }
+
+    @Test fun olderMessagesDoNotShowUpWhenTheDriveBegins() {
+        lie(Phone.style(Triple("Anna", "Dawno", now + 40 * minute)))
+        driveAgain()
+        assertTrue(Phone.copies.isEmpty())
+        assertEquals(Outcome.BEFORE_DRIVE, outcomes.first())
+    }
+
+    @Test fun aBreakInTheConnectionLosesNothing() {
+        val heard = Triple("Anna", "Usłyszane", now)
+        val unheard = Triple("Anna", "Nieusłyszane", now + 1000)
+        arrive(Phone.style(heard))
+        forwarder.read(Phone.sbn(Notification()).key)
+        arrive(Phone.style(heard, unheard))
+        connect(false)
+        assertTrue(Phone.copies.isEmpty())
+        // One more comes in the meantime.
+        val all = Phone.style(heard, unheard, Triple("Anna", "W przerwie", now + 2000))
+        arrive(all)
+        lie(all)
+        Forwarder.clock = { System.currentTimeMillis() + 5 * minute }
+        connect(true)
+        assertEquals(listOf("Nieusłyszane", "W przerwie"), Phone.copies.single().texts)
+    }
+
+    @Test fun aMessageStillWaitingInTheCarIsShownAgainAfterABreak() {
+        val style = Phone.style(Triple("Anna", "Hej", now))
+        arrive(style)
+        lie(style)
+        connect(false)
+        connect(true)
+        assertEquals(listOf("Hej"), Phone.copies.single().texts)
+    }
+
+    @Test fun whatWasReadOnThePhoneDuringABreakDoesNotComeBack() {
+        val original = arrive(Phone.style(Triple("Anna", "Hej", now)))
+        connect(false)
+        remove(original, NotificationListenerService.REASON_CLICK)
+        connect(true)
+        assertTrue(Phone.copies.isEmpty())
+    }
+
+    @Test fun groupsCanBeLeftOut() {
+        Settings.rules(DISCORD) { it.copy(noGroups = true) }
+        arrive(groupStyle(withFaces = false))
+        assertTrue(Phone.copies.isEmpty())
+        assertEquals(listOf(Outcome.GROUP), outcomes)
+        arrive(Phone.sbn(Phone.notification(Phone.style(Triple("Anna", "Hej", now))), id = 8))
+        assertEquals(1, Phone.copies.size)
+    }
+
+    @Test fun mutedConversationsCanBeLetThrough() {
+        val muted = Phone.sbn(Phone.notification(Phone.style(Triple("Anna", "Hej", now))))
+        arrive(muted, NotificationManager.IMPORTANCE_LOW)
+        assertEquals(listOf(Outcome.MUTED), outcomes)
+        Settings.rules(DISCORD) { it.copy(muted = true) }
+        arrive(muted, NotificationManager.IMPORTANCE_MIN)
+        assertTrue(Phone.copies.isEmpty())
+        arrive(muted, NotificationManager.IMPORTANCE_LOW)
+        assertEquals(1, Phone.copies.size)
+    }
+
+    @Test fun theTextCanBeHidden() {
+        val sent = Phone.listen("discord.reply")
+        Settings.rules(DISCORD) { it.copy(hideText = true) }
+        val secret = Triple("Anna", "Sekret", now)
+        arrive(Phone.style(secret))
+        assertEquals(listOf("Nowa wiadomość"), Phone.copies.single().texts)
+        arrive(Phone.style(secret, Triple("Anna", "Drugi sekret", now + 1000)))
+        val copy = Phone.copies.single()
+        assertEquals(listOf("Nowe wiadomości: 2"), copy.texts)
+        assertEquals("Anna · Discord", copy.style.messages.single().person!!.name)
+        assertFalse(copy.extras.toString().contains("ekret"))
+        dictate(copy, "Ok")
+        assertEquals(1, sent.size)
+    }
+
+    @Test fun messagesWithTheWordsAreLeftOut() {
+        Settings.rules(DISCORD) { it.copy(words = listOf("promocja", "Bot")) }
+        val t = now
+        arrive(Phone.style(Triple("Anna", "Wielka PROMOCJA!", t)))
+        arrive(Phone.sbn(Phone.notification(Phone.style(Triple("Super Bot", "Hej", t))), id = 8))
+        assertTrue(Phone.copies.isEmpty())
+        assertEquals(listOf(Outcome.WORDS, Outcome.WORDS), outcomes)
+        arrive(Phone.style(Triple("Anna", "Wielka PROMOCJA!", t), Triple("Anna", "Jedziesz?", t + 1000)))
+        assertEquals(listOf("Jedziesz?"), Phone.copies.single().texts)
+    }
+
+    @Test fun rulesAndTheJournalOutliveTheApp() {
+        val rules = Rules(noGroups = true, hideText = true, words = listOf("a|b", "\"c\""))
+        Settings.rules(DISCORD) { rules }
+        Journal.add(DISCORD, Outcome.SHOWN, 5)
+        val entries = Journal.entries.value
+        Settings.init(Phone.context)
+        Journal.init(Phone.context)
+        assertEquals(rules, Settings.state.value.rules(DISCORD))
+        assertEquals(Rules(), Settings.state.value.rules("com.other"))
+        assertEquals(entries, Journal.entries.value)
+    }
+
+    @Test fun theJournalSaysWhatHappenedAndNotWhatWasWritten() {
+        arrive(Phone.style(Triple("Anna", "Sekret", now)))
+        dictate(Phone.copies.single(), "Odpowiedź")
+        arrive(Phone.sbn(Phone.notification(Phone.style(Triple("Anna", "Hej", now))) { addAction(Phone.replyAction()) }, pkg = "com.new.chat"))
+        connect(false)
+        repeat(3) { arrive(Phone.style(Triple("Anna", "Hej $it", now + it))) }
+        assertEquals(listOf(Outcome.NO_CAR, Outcome.NOT_CHOSEN, Outcome.REPLY_SENT, Outcome.SHOWN), outcomes)
+        val saved = Phone.context.getSharedPreferences("journal", Context.MODE_PRIVATE).all.toString()
+        assertFalse(listOf("Anna", "Sekret", "Odpowiedź", "Hej").any { it in saved })
+    }
+
+    @Test fun aSummaryIsNotedOnlyWhenItComesAlone() {
+        Journal.add(DISCORD, Outcome.SUMMARY, 1_000)
+        Journal.add(DISCORD, Outcome.SHOWN, 1_100)
+        Journal.add(DISCORD, Outcome.SUMMARY, 1_200)
+        assertEquals(listOf(Outcome.SHOWN), outcomes)
+        Journal.add(DISCORD, Outcome.SUMMARY, 60_000)
+        assertEquals(listOf(Outcome.SUMMARY, Outcome.SHOWN), outcomes)
+    }
+
+    @Test fun messagesFromBeforeTheDriveAreNotNewsWhenTheUserDoesNotWantThem() {
+        Settings.beforeDrive(false)
+        val old = Triple("Anna", "Stare", now)
+        lie(Phone.style(old))
+        driveAgain()
         arrive(Phone.style(old))
         assertTrue(Phone.copies.isEmpty())
         arrive(Phone.style(old, Triple("Anna", "Nowe", now + 1000)))

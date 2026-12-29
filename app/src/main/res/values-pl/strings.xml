@@ -29,6 +29,45 @@
     <string name="doubled">Działa w Android Auto bez pomocy, wiadomości mogą się dublować</string>
     <string name="nothing_found">Nie ma takiej aplikacji.</string>
 
+    <string name="before_drive">Pokaż też sprzed jazdy</string>
+    <string name="before_drive_hint">Po połączeniu z autem pojawią się nieprzeczytane wiadomości z ostatnich 15 minut.</string>
+
+    <string name="rule_on">Pokazuj w aucie</string>
+    <string name="rule_no_groups">Pomijaj grupy</string>
+    <string name="rule_no_groups_hint">W aucie pojawią się tylko wiadomości pisane bezpośrednio do Ciebie.</string>
+    <string name="rule_no_groups_short">bez grup</string>
+    <string name="rule_muted">Także wyciszone</string>
+    <string name="rule_muted_hint">Rozmowy, których powiadomienia przychodzą w telefonie bez dźwięku.</string>
+    <string name="rule_muted_short">także wyciszone</string>
+    <string name="rule_hide">Ukryj treść</string>
+    <string name="rule_hide_hint">W aucie będzie widać tylko, kto napisał, np. gdy jedziesz z pasażerami.</string>
+    <string name="rule_hide_short">ukryta treść</string>
+    <string name="rule_words">Pomijane słowa</string>
+    <string name="rule_words_hint">Wiadomość zostanie pominięta, gdy któreś z nich będzie w jej treści albo w nazwie osoby lub grupy. Każde w osobnym wierszu.</string>
+    <string name="rule_words_example">Na przykład: promocja</string>
+    <string name="rule_words_short">pomijane słowa: %d</string>
+    <string name="hidden_one">Nowa wiadomość</string>
+    <string name="hidden_more">Nowe wiadomości: %d</string>
+
+    <string name="journal">Dlaczego nie przyszło?</string>
+    <string name="journal_about">Ostatnie powiadomienia i powód, jeśli któregoś nie było w aucie.</string>
+    <string name="journal_open">Pokaż listę</string>
+    <string name="journal_hint">Bez treści i nadawców. Lista zostaje w telefonie.</string>
+    <string name="journal_empty">Na razie pusto. Pojawią się tu powiadomienia z wybranych aplikacji.</string>
+    <string name="journal_clear">Wyczyść listę</string>
+    <string name="outcome_shown">Pokazano w aucie</string>
+    <string name="outcome_reply_sent">Odpowiedź wysłana</string>
+    <string name="outcome_reply_failed">Odpowiedź nie została wysłana</string>
+    <string name="outcome_muted">Pominięto: wyciszona rozmowa</string>
+    <string name="outcome_group">Pominięto: grupa</string>
+    <string name="outcome_words">Pominięto: zawiera pomijane słowo</string>
+    <string name="outcome_no_car">Telefon nie był połączony z autem</string>
+    <string name="outcome_before_drive">Przyszło przed jazdą</string>
+    <string name="outcome_not_chosen">Ta aplikacja nie jest wybrana</string>
+    <string name="outcome_not_message">To nie wiadomość, np. połączenie lub pobieranie</string>
+    <string name="outcome_summary">Samo podsumowanie, bez wiadomości</string>
+    <string name="outcome_repeated">Takie samo jak poprzednie</string>
+
     <string name="test">Wypróbuj</string>
     <string name="test_hint">Wysyła wiadomość na ten telefon, a po połączeniu także do auta. Odpowiedz na nią, żeby sprawdzić, czy odpowiedzi działają.</string>
     <string name="test_not_yet">Najpierw zezwól na to, o co aplikacja prosi wyżej.</string>

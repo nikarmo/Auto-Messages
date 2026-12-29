@@ -7,7 +7,11 @@ Shows messages from messengers that Android Auto leaves out, and lets you answer
   its name.
 - A dictated reply is typed into the messenger's own notification, so it goes out as if written on the phone.
   When the messenger does not take it, the car says that the reply was not sent.
-- Muted conversations, calls and messages from before the drive are left out.
+- When Android Auto loses the connection for a while, messages not heard yet come back with it.
+- Unread messages from the last 15 minutes before the drive show up too, unless you turn that off.
+- Muted conversations and calls are left out. Each app has settings of its own: leave out groups, let muted conversations through,
+  hide the text, leave out messages with certain words.
+- **Why didn't it come?** lists the latest notifications with the reason why one was not in the car, without texts or senders.
 
 Notifications are read and passed on only on the phone. The internet is used just to check for a new version of the app.
 
@@ -43,6 +47,6 @@ so that a new version installs over the old one.
 
 `Forwarder` listens to notifications, `core/Incoming` reads them, `core/Conversations` picks out what is new, and `CarNotifier`
 posts a copy in the [form that Android Auto requires](https://developer.android.com/training/cars/communication/notification-messaging).
-Replies come back through `CarActions` and go to the messenger in `core/Replies`.
+`data/Rules` are the settings of one app and `data/Journal` keeps the reasons. Replies come back through `CarActions` and go to the messenger in `core/Replies`.
 
 The idea comes from [AA Notification Forwarder](https://github.com/ztNFny/AANotificationForwarder); none of its code is used here.

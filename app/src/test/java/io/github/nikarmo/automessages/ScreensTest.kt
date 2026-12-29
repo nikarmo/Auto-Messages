@@ -10,9 +10,15 @@ import io.github.nikarmo.automessages.data.AppUpdateInfo
 import io.github.nikarmo.automessages.data.AppUpdateState
 import io.github.nikarmo.automessages.data.AppUpdater
 import io.github.nikarmo.automessages.data.Apps
+import io.github.nikarmo.automessages.data.Journal
 import io.github.nikarmo.automessages.data.LauncherIcon
+import io.github.nikarmo.automessages.data.Outcome
+import io.github.nikarmo.automessages.data.Rules
 import io.github.nikarmo.automessages.data.SettingsState
+import io.github.nikarmo.automessages.ui.APPS
 import io.github.nikarmo.automessages.ui.Access
+import io.github.nikarmo.automessages.ui.JOURNAL
+import io.github.nikarmo.automessages.ui.MAIN
 import io.github.nikarmo.automessages.ui.Root
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -44,9 +50,9 @@ class ScreensTest {
 
     @After fun reset() { AppUpdater._state.value = AppUpdateState() }
 
-    private fun shot(name: String, settings: SettingsState = ready, access: Access = allowed, connected: Boolean = false, apps: Boolean = false) =
+    private fun shot(name: String, settings: SettingsState = ready, access: Access = allowed, connected: Boolean = false, page: String = MAIN, journal: List<Journal.Entry> = emptyList()) =
         captureRoboImage("build/outputs/roborazzi/$name.png") {
-            CompositionLocalProvider(LocalInspectionMode provides true) { Root(settings, access, connected, apps) }
+            CompositionLocalProvider(LocalInspectionMode provides true) { Root(settings, access, connected, journal, page) }
         }
 
     @Test fun messengersComeFirst() {
@@ -77,7 +83,23 @@ class ScreensTest {
         assertEquals(car, icons())
     }
 
-    @Test @Config(qualifiers = "+h1500dp") fun icon() = shot("icon", ready.copy(icon = LauncherIcon.ANDROID_AUTO))
+    @Test @Config(qualifiers = "+h1800dp") fun icon() = shot("icon", ready.copy(icon = LauncherIcon.ANDROID_AUTO))
+
+    private val ruled = ready.withRules("com.discord", Rules(noGroups = true, hideText = true, words = listOf("promocja", "bot")))
+
+    @Test fun mainWithRules() = shot("main-rules", ruled)
+
+    @Test fun app() = shot("app", ruled, page = "com.discord")
+
+    @Test @Config(fontScale = 1.5f) fun appLargeFont() = shot("app-large-font", ruled, page = "com.discord")
+
+    @Test fun journal() {
+        val apps = listOf("com.discord", "com.Slack", "com.whatsapp")
+        val today = System.currentTimeMillis()
+        shot("journal", page = JOURNAL, journal = Outcome.entries.mapIndexed { i, o -> Journal.Entry(today - i * 1000L * if (i > 8) 100_000 else 1, apps[i % 3], o) })
+    }
+
+    @Test fun journalEmpty() = shot("journal-empty", page = JOURNAL)
 
     @Test fun start() = shot("start", SettingsState(), Access(read = false, post = false))
 
@@ -85,11 +107,11 @@ class ScreensTest {
 
     @Test @Config(qualifiers = "+notnight") fun mainLight() = shot("main-light")
 
-    @Test fun choose() = shot("apps", apps = true)
+    @Test fun choose() = shot("apps", page = APPS)
 
-    @Test @Config(fontScale = 1.5f) fun largeFont() = shot("large-font", apps = true)
+    @Test @Config(fontScale = 1.5f) fun largeFont() = shot("large-font", page = APPS)
 
-    @Test @Config(qualifiers = "pl-w914dp-h411dp-land-night-420dpi") fun landscape() = shot("landscape", apps = true)
+    @Test @Config(qualifiers = "pl-w914dp-h411dp-land-night-420dpi") fun landscape() = shot("landscape", page = APPS)
 
     @Test fun update() {
         AppUpdater._state.value = AppUpdateState(AppUpdateInfo(120, "0.1.0+b20", "https://nikarmo.github.io/Auto-Messages/AutoMessages-120.apk"))
