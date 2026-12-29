@@ -33,7 +33,9 @@ fun AppPage(pkg: String, settings: SettingsState, onBack: () -> Unit) {
     val rules = settings.rules(pkg)
     Page(name, onBack) {
         Column(Modifier.group()) {
-            SwitchRow(stringResource(R.string.rule_on), pkg in settings.chosen, icon = { AppIcon(pkg) }) { Settings.choose(pkg, it) }
+            SwitchRow(stringResource(R.string.rule_on), pkg in settings.chosen, icon = { AppIcon(pkg) }) {
+                if (it) Settings.choose(pkg, true) else Settings.pause(pkg)
+            }
             SwitchRow(stringResource(R.string.rule_no_groups), rules.noGroups, stringResource(R.string.rule_no_groups_hint)) { on ->
                 Settings.rules(pkg) { it.copy(noGroups = on) }
             }
@@ -56,6 +58,10 @@ fun AppPage(pkg: String, settings: SettingsState, onBack: () -> Unit) {
                 Modifier.fillMaxWidth(), minLines = 3, shape = RoundedCornerShape(24.dp), colors = softField(),
                 placeholder = { Text(stringResource(R.string.rule_words_example)) },
             )
+        }
+        if (pkg in settings.paused) SoftButton(stringResource(R.string.remove_app), Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            Settings.choose(pkg, false)
+            onBack()
         }
     }
 }

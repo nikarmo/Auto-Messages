@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -87,19 +89,23 @@ fun softField() = TextFieldDefaults.colors(
     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
 )
 
-/** A chosen app, which opens its settings. */
+/** An app with a switch of its own; a tap anywhere else opens its settings. */
 @Composable
-fun AppRow(pkg: String, name: String, hint: String?, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).heightIn(min = 60.dp).padding(vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AppIcon(pkg)
-        Column(Modifier.weight(1f)) {
-            Text(name, fontSize = 16.sp, lineHeight = 20.sp)
-            if (hint != null) Hint(hint)
+fun AppRow(pkg: String, name: String, hint: String, on: Boolean, onChange: (Boolean) -> Unit, onOpen: () -> Unit) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onOpen).heightIn(min = 60.dp).padding(vertical = 6.dp),
+            Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+        ) {
+            AppIcon(pkg)
+            Column(Modifier.weight(1f)) {
+                Text(name, fontSize = 16.sp, lineHeight = 20.sp)
+                Hint(hint)
+            }
         }
-        Icon(painterResource(R.drawable.ic_next), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Shows that the two sides do different things, as in the settings of One UI.
+        VerticalDivider(Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+        Switch(on, onChange, Modifier.semantics { contentDescription = name })
     }
 }
 

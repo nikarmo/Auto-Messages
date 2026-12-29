@@ -93,15 +93,19 @@ private fun MainPage(settings: SettingsState, access: Access, connected: Boolean
             SoftButton(stringResource(R.string.done), Modifier.fillMaxWidth()) { Settings.androidAutoReady() }
         }
         if (access.all) Box(Modifier.padding(horizontal = 12.dp)) {
-            if (settings.chosen.isEmpty()) StatusLine(false, stringResource(R.string.status_no_apps))
+            if (settings.chosen.isEmpty()) StatusLine(false, stringResource(if (settings.paused.isEmpty()) R.string.status_no_apps else R.string.status_all_off))
             else StatusLine(true, stringResource(if (connected) R.string.status_connected else R.string.status_waiting))
         }
 
-        Section(stringResource(R.string.apps), if (settings.chosen.isEmpty()) stringResource(R.string.apps_empty) else null) {
-            val chosen = remember(settings.chosen) { settings.chosen.map { it to Apps.name(context, it) }.sortedBy { it.second.lowercase() } }
+        val listed = settings.chosen + settings.paused
+        Section(stringResource(R.string.apps), if (listed.isEmpty()) stringResource(R.string.apps_empty) else null) {
+            val apps = remember(listed) { listed.map { it to Apps.name(context, it) }.sortedBy { it.second.lowercase() } }
             Column {
-                chosen.forEach { (pkg, name) ->
-                    AppRow(pkg, name, summary(settings.rules(pkg))) { onOpen(pkg) }
+                apps.forEach { (pkg, name) ->
+                    AppRow(
+                        pkg, name, summary(settings.rules(pkg)) ?: stringResource(R.string.rules_default), pkg in settings.chosen,
+                        onChange = { if (it) Settings.choose(pkg, true) else Settings.pause(pkg) }, onOpen = { onOpen(pkg) },
+                    )
                 }
             }
             SoftButton(stringResource(R.string.choose_apps), Modifier.fillMaxWidth(), accent = true) { onOpen(APPS) }

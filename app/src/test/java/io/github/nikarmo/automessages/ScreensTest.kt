@@ -87,7 +87,7 @@ class ScreensTest {
 
     private val ruled = ready.withRules("com.discord", Rules(noGroups = true, hideText = true, words = listOf("promocja", "bot")))
 
-    @Test fun mainWithRules() = shot("main-rules", ruled)
+    @Test fun mainWithRules() = shot("main-rules", ruled.copy(chosen = setOf("com.discord"), paused = setOf("com.Slack")))
 
     @Test fun app() = shot("app", ruled, page = "com.discord")
 

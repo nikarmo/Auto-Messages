@@ -17,6 +17,7 @@
     <string name="open_android_auto">Open Android Auto settings</string>
 
     <string name="status_no_apps">Choose the first app</string>
+    <string name="status_all_off">All apps are off</string>
     <string name="status_connected">Connected to the car</string>
     <string name="status_waiting">Ready. Starts in the car.</string>
 
@@ -33,6 +34,8 @@
     <string name="before_drive">Also from before the drive</string>
     <string name="before_drive_hint">Unread messages from the last 15 minutes show up when you connect to the car.</string>
 
+    <string name="rules_default">default settings</string>
+    <string name="remove_app">Remove from the list</string>
     <string name="rule_on">Show in the car</string>
     <string name="rule_no_groups">Leave out groups</string>
     <string name="rule_no_groups_hint">Only messages written straight to you will show up in the car.</string>
@@ -64,7 +67,7 @@
     <string name="outcome_words">Left out: has one of the words</string>
     <string name="outcome_no_car">The phone was not connected to the car</string>
     <string name="outcome_before_drive">Came before the drive</string>
-    <string name="outcome_not_chosen">This app is not chosen</string>
+    <string name="outcome_not_chosen">This app is not turned on</string>
     <string name="outcome_not_message">Not a message, for example a call or a download</string>
     <string name="outcome_summary">Only a summary, without the messages themselves</string>
     <string name="outcome_repeated">Same as the one before</string>

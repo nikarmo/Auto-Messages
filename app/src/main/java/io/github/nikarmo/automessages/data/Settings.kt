@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 data class SettingsState(
     /** Packages whose messages go to the car. */
     val chosen: Set<String> = emptySet(),
+    /** Turned off for now, but still on the main page. */
+    val paused: Set<String> = emptySet(),
     /** Packages that turned out to be messengers by their notifications. */
     val messengers: Set<String> = emptySet(),
     /** Pass messages on all the time, to try it out without a car. */
@@ -37,6 +39,7 @@ object Settings {
         prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
         _state.value = SettingsState(
             chosen = prefs.getStringSet(CHOSEN, null).orEmpty().toSet(),
+            paused = prefs.getStringSet(PAUSED, null).orEmpty().toSet(),
             messengers = prefs.getStringSet(MESSENGERS, null).orEmpty().toSet(),
             withoutCar = prefs.getBoolean(WITHOUT_CAR, false),
             androidAutoReady = prefs.getBoolean(ANDROID_AUTO_READY, false),
@@ -46,7 +49,11 @@ object Settings {
         )
     }
 
-    fun choose(pkg: String, on: Boolean) = save { it.copy(chosen = if (on) it.chosen + pkg else it.chosen - pkg) }
+    /** Puts an app on the main page or takes it off. */
+    fun choose(pkg: String, on: Boolean) = save { it.copy(chosen = if (on) it.chosen + pkg else it.chosen - pkg, paused = it.paused - pkg) }
+
+    /** Turns an app off without taking it off the main page. */
+    fun pause(pkg: String) = save { it.copy(chosen = it.chosen - pkg, paused = it.paused + pkg) }
 
     fun foundMessenger(pkg: String) = save { it.copy(messengers = it.messengers + pkg) }
 
@@ -67,6 +74,7 @@ object Settings {
         _state.value = new
         prefs.edit {
             putStringSet(CHOSEN, new.chosen)
+            putStringSet(PAUSED, new.paused)
             putStringSet(MESSENGERS, new.messengers)
             putBoolean(WITHOUT_CAR, new.withoutCar)
             putBoolean(ANDROID_AUTO_READY, new.androidAutoReady)
@@ -77,6 +85,7 @@ object Settings {
     }
 
     private const val CHOSEN = "chosen"
+    private const val PAUSED = "paused"
     private const val MESSENGERS = "messengers"
     private const val WITHOUT_CAR = "without_car"
     private const val ANDROID_AUTO_READY = "android_auto_ready"
