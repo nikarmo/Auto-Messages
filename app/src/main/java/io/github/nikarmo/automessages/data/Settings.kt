@@ -16,6 +16,7 @@ data class SettingsState(
     val withoutCar: Boolean = false,
     /** The user has been through the switch in Android Auto, which cannot be checked from here. */
     val androidAutoReady: Boolean = false,
+    val icon: LauncherIcon = LauncherIcon.CAR,
 )
 
 object Settings {
@@ -30,6 +31,7 @@ object Settings {
             messengers = prefs.getStringSet(MESSENGERS, null).orEmpty().toSet(),
             withoutCar = prefs.getBoolean(WITHOUT_CAR, false),
             androidAutoReady = prefs.getBoolean(ANDROID_AUTO_READY, false),
+            icon = LauncherIcon.entries.firstOrNull { it.name == prefs.getString(ICON, null) } ?: LauncherIcon.CAR,
         )
     }
 
@@ -41,6 +43,8 @@ object Settings {
 
     fun androidAutoReady() = save { it.copy(androidAutoReady = true) }
 
+    fun icon(icon: LauncherIcon) = save { it.copy(icon = icon) }
+
     @Synchronized
     private fun save(change: (SettingsState) -> SettingsState) {
         val new = change(_state.value)
@@ -51,6 +55,7 @@ object Settings {
             putStringSet(MESSENGERS, new.messengers)
             putBoolean(WITHOUT_CAR, new.withoutCar)
             putBoolean(ANDROID_AUTO_READY, new.androidAutoReady)
+            putString(ICON, new.icon.name)
         }
     }
 
@@ -58,4 +63,5 @@ object Settings {
     private const val MESSENGERS = "messengers"
     private const val WITHOUT_CAR = "without_car"
     private const val ANDROID_AUTO_READY = "android_auto_ready"
+    private const val ICON = "icon"
 }

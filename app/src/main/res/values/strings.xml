@@ -40,6 +40,11 @@
     <string name="test_message">It works! Reply to this message.</string>
     <string name="test_answer">Your reply arrived: %s</string>
 
+    <string name="icon">App icon</string>
+    <string name="icon_hint">Changes when you leave the app. If it disappears from the home screen, add it again from the app list.</string>
+    <string name="icon_car">Car</string>
+    <string name="icon_android_auto" translatable="false">Android Auto</string>
+
     <string name="help">Nothing shows up in the car?</string>
     <string name="help_hint">Check that “Unknown sources” is still on in Android Auto:</string>
     <string name="help_battery">If messages stop coming after a while, open the app info and set the battery to “Unrestricted”.</string>

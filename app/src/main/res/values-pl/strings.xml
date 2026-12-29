@@ -39,6 +39,10 @@
     <string name="test_message">Działa! Odpowiedz na tę wiadomość.</string>
     <string name="test_answer">Twoja odpowiedź dotarła: %s</string>
 
+    <string name="icon">Ikona aplikacji</string>
+    <string name="icon_hint">Zmieni się po wyjściu z aplikacji. Jeśli zniknie z ekranu głównego, dodaj ją ponownie z listy aplikacji.</string>
+    <string name="icon_car">Samochód</string>
+
     <string name="help">Nic nie pojawia się w aucie?</string>
     <string name="help_hint">Sprawdź, czy w Android Auto nadal są włączone „Nieznane źródła”:</string>
     <string name="help_battery">Jeśli wiadomości po jakimś czasie przestają przychodzić, otwórz informacje o aplikacji i ustaw baterię na „Bez ograniczeń”.</string>

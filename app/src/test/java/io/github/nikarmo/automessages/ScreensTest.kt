@@ -10,6 +10,7 @@ import io.github.nikarmo.automessages.data.AppUpdateInfo
 import io.github.nikarmo.automessages.data.AppUpdateState
 import io.github.nikarmo.automessages.data.AppUpdater
 import io.github.nikarmo.automessages.data.Apps
+import io.github.nikarmo.automessages.data.LauncherIcon
 import io.github.nikarmo.automessages.data.SettingsState
 import io.github.nikarmo.automessages.ui.Access
 import io.github.nikarmo.automessages.ui.Root
@@ -63,6 +64,20 @@ class ScreensTest {
             assertFalse(pm.declaresCarMessages(pm.getApplicationInfo("com.bank", PackageManager.GET_META_DATA)))
         }
     }
+
+    @Test fun theChosenIconIsTheOnlyOne() {
+        val pm = Phone.context.packageManager
+        fun icons() = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(Phone.context.packageName), 0)
+            .map { it.activityInfo.name.substringAfterLast('.') to it.iconResource }
+        val car = listOf("MainActivity" to R.mipmap.ic_launcher)
+        assertEquals(car, icons())
+        LauncherIcon.ANDROID_AUTO.apply(Phone.context)
+        assertEquals(listOf("AndroidAutoIcon" to R.mipmap.ic_launcher_auto), icons())
+        LauncherIcon.CAR.apply(Phone.context)
+        assertEquals(car, icons())
+    }
+
+    @Test @Config(qualifiers = "+h1500dp") fun icon() = shot("icon", ready.copy(icon = LauncherIcon.ANDROID_AUTO))
 
     @Test fun start() = shot("start", SettingsState(), Access(read = false, post = false))
 

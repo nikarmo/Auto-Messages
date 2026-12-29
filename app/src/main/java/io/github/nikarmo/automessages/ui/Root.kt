@@ -3,6 +3,7 @@ package io.github.nikarmo.automessages.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -14,10 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.nikarmo.automessages.MainActivity
+import io.github.nikarmo.automessages.HomeActivity
 import io.github.nikarmo.automessages.R
 import io.github.nikarmo.automessages.Tester
 import io.github.nikarmo.automessages.data.Apps
+import io.github.nikarmo.automessages.data.LauncherIcon
 import io.github.nikarmo.automessages.data.Settings
 import io.github.nikarmo.automessages.data.SettingsState
 
@@ -42,7 +44,7 @@ fun Root(settings: SettingsState, access: Access, connected: Boolean, startWithA
 @Composable
 private fun MainPage(settings: SettingsState, access: Access, connected: Boolean, onChoose: () -> Unit) {
     val context = LocalContext.current
-    val activity = context as? MainActivity
+    val activity = context as? HomeActivity
     Column(
         Modifier.fillMaxSize().nightPage().verticalScroll(rememberScrollState()).safeDrawingPadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -82,6 +84,12 @@ private fun MainPage(settings: SettingsState, access: Access, connected: Boolean
             Section(stringResource(R.string.test), stringResource(if (access.all) R.string.test_hint else R.string.test_not_yet)) {
                 SoftButton(stringResource(R.string.test_send), Modifier.fillMaxWidth(), enabled = access.all) { Tester.send(context) }
                 SwitchRow(stringResource(R.string.without_car), settings.withoutCar, stringResource(R.string.without_car_hint), onChange = Settings::withoutCar)
+            }
+
+            Section(stringResource(R.string.icon), stringResource(R.string.icon_hint)) {
+                Row(Modifier.selectableGroup(), Arrangement.spacedBy(10.dp)) {
+                    LauncherIcon.entries.forEach { IconChoice(it, it == settings.icon, Modifier.weight(1f)) { Settings.icon(it) } }
+                }
             }
 
             if (settings.androidAutoReady) Section(stringResource(R.string.help), stringResource(R.string.help_hint)) {

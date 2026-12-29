@@ -3,6 +3,7 @@ package io.github.nikarmo.automessages.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -27,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.nikarmo.automessages.R
 import io.github.nikarmo.automessages.data.Apps
+import io.github.nikarmo.automessages.data.LauncherIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -91,6 +94,26 @@ fun SwitchRow(title: String, on: Boolean, hint: String? = null, hintColor: Color
             if (hint != null) Hint(hint, color = hintColor)
         }
         Switch(on, null)
+    }
+}
+
+/** One of the launcher icons with its name, to pick by a tap. */
+@Composable
+fun IconChoice(icon: LauncherIcon, on: Boolean, modifier: Modifier, onSelect: () -> Unit) {
+    val primary = MaterialTheme.colorScheme.primary
+    Column(
+        modifier.clip(RoundedCornerShape(24.dp)).background(if (on) primary.copy(alpha = 0.18f) else softFill)
+            .selectable(on, role = Role.RadioButton, onClick = onSelect).padding(vertical = 14.dp, horizontal = 8.dp),
+        Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(64.dp).clip(RoundedCornerShape(19.dp)), Alignment.Center) {
+            // A launcher shows the middle two thirds of each layer.
+            listOf(R.drawable.ic_launcher_background, icon.foreground).forEach { Image(painterResource(it), null, Modifier.requiredSize(96.dp)) }
+        }
+        Text(
+            stringResource(icon.label), color = if (on) primary else MaterialTheme.colorScheme.onSurface,
+            fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center,
+        )
     }
 }
 

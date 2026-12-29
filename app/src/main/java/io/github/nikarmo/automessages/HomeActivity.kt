@@ -21,7 +21,7 @@ import io.github.nikarmo.automessages.data.Settings
 import io.github.nikarmo.automessages.ui.Access
 import io.github.nikarmo.automessages.ui.Root
 
-class MainActivity : ComponentActivity() {
+class HomeActivity : ComponentActivity() {
     private var access by mutableStateOf(Access(read = false, post = false))
 
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         AppUpdater.onAppHidden()
+        if (!isChangingConfigurations) Settings.state.value.icon.apply(this)
         super.onStop()
     }
 
